@@ -140,7 +140,7 @@
   <div class="container">
     <header>
       <h1>&lt;ck-editable-array&gt;</h1>
-      <p>Template-driven web component for editable array fields with validation, accessibility, and modal editing support.</p>
+      <p>Template-driven web component for editable array fields with validation, undo/redo, batch operations, and modal editing support.</p>
     </header>
 
     <div class="content">
@@ -149,7 +149,7 @@
         <div class="card-grid">
           <a href="ck-editable-array-help.html" class="card primary">
             <h3>Main Documentation<span class="badge">Start Here</span></h3>
-            <p>Complete API reference, attributes, events, templates, CSS styling, and framework integration guides.</p>
+            <p>Complete API reference: attributes, events, templates, undo/redo, batch operations, form integration, CSS styling, and framework guides.</p>
           </a>
         </div>
       </div>
@@ -159,11 +159,37 @@
         <div class="card-grid">
           <a href="ck-editable-array-example-basic.html" class="card">
             <h3>Basic Example</h3>
-            <p>Minimal setup with string arrays. Edit, delete, restore, and add letters.</p>
+            <p>Minimal setup with string arrays. Edit, delete, restore, and add items.</p>
           </a>
           <a href="ck-editable-array-example-advanced.html" class="card">
             <h3>Advanced Example</h3>
             <p>Object arrays with validation, modal editing, and live data preview.</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>✨ New Features</h2>
+        <div class="card-grid">
+          <a href="ck-editable-array-help.html#undo-redo" class="card">
+            <h3>Undo/Redo<span class="badge">NEW</span></h3>
+            <p>Built-in history management with <code>undo()</code>, <code>redo()</code>, and configurable history size.</p>
+          </a>
+          <a href="ck-editable-array-help.html#reordering" class="card">
+            <h3>Array Reordering<span class="badge">NEW</span></h3>
+            <p>Move rows up/down via buttons (<code>data-action="move-up"</code>) or API (<code>moveTo()</code>).</p>
+          </a>
+          <a href="ck-editable-array-help.html#batch-operations" class="card">
+            <h3>Batch Operations<span class="badge">NEW</span></h3>
+            <p>Select multiple rows with checkboxes, then <code>deleteSelected()</code> or <code>bulkUpdate()</code>.</p>
+          </a>
+          <a href="ck-editable-array-help.html#form-integration" class="card">
+            <h3>Form Integration<span class="badge">NEW</span></h3>
+            <p><code>toFormData()</code>, <code>toJSON()</code>, <code>checkValidity()</code> for seamless form submission.</p>
+          </a>
+          <a href="ck-editable-array-help.html#error-boundary" class="card">
+            <h3>Error Boundary<span class="badge">NEW</span></h3>
+            <p>Graceful error handling with <code>hasError</code>, <code>lastError</code>, and <code>debug</code> mode.</p>
           </a>
         </div>
       </div>

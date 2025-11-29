@@ -15,7 +15,7 @@
     .page { display: flex; min-height: 100vh; }
     nav.sidebar {
       box-sizing: border-box;
-      width: 240px;
+      width: 260px;
       padding: 20px 18px;
       background: #f3f4f6;
       border-right: 1px solid #d1d5db;
@@ -103,6 +103,27 @@
       letter-spacing: 0.05em;
     }
     .note { font-size: 0.85rem; color: #6b7280; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-new { background: #dcfce7; color: #166534; }
+    .badge-method { background: #dbeafe; color: #1e40af; }
+    .badge-property { background: #fef3c7; color: #92400e; }
+    .badge-event { background: #fce7f3; color: #9d174d; }
+    nav.sidebar .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6b7280;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
     @media (max-width: 900px) {
       .page { flex-direction: column; }
       nav.sidebar { position: static; width: auto; border-right: none; border-bottom: 1px solid #d1d5db; }
@@ -120,22 +141,35 @@
         <li><a href="#overview">Overview</a></li>
         <li><a href="#installation">Installation</a></li>
         <li><a href="#basic-usage">Basic usage</a></li>
-        <li><a href="#api">Attributes &amp; API</a></li>
+      </ul>
+      <div class="section-label">Core API</div>
+      <ul>
+        <li><a href="#api">Attributes &amp; Properties</a></li>
         <li><a href="#events">Events</a></li>
-        <li><a href="#templates">Templates &amp; slots</a></li>
-        <li><a href="#css">CSS &amp; theming</a></li>
-        <li><a href="#css-vars">CSS custom properties</a></li>
-        <li><a href="#i18n">Internationalization (i18n)</a></li>
-        <li><a href="#frameworks">Using with frameworks</a></li>
-        <li><a href="#examples">Examples</a></li>
-        <li><a href="#example-custom-css">Custom CSS example</a></li>
-        <li><a href="#example-custom-buttons">Custom buttons example</a></li>
-        <li><a href="#example-modal-edit">Modal edit example</a></li>
-        <li><a href="#example-modal-styled">Styled modal example</a></li>
-        <li><a href="#example-modal-validation">Modal validation example</a></li>
-        <li><a href="#example-inputs">All input types</a></li>
-        <li><a href="#example-i18n">i18n example</a></li>
+        <li><a href="#templates">Templates &amp; Slots</a></li>
+      </ul>
+      <div class="section-label">Advanced Features</div>
+      <ul>
+        <li><a href="#undo-redo">Undo/Redo</a></li>
+        <li><a href="#reordering">Array Reordering</a></li>
+        <li><a href="#batch-operations">Batch Operations</a></li>
+        <li><a href="#form-integration">Form Integration</a></li>
+        <li><a href="#error-boundary">Error Boundary</a></li>
+      </ul>
+      <div class="section-label">Styling</div>
+      <ul>
+        <li><a href="#css">CSS &amp; Theming</a></li>
+        <li><a href="#css-vars">CSS Custom Properties</a></li>
+        <li><a href="#i18n">Internationalization</a></li>
+      </ul>
+      <div class="section-label">Integration</div>
+      <ul>
+        <li><a href="#frameworks">Using with Frameworks</a></li>
         <li><a href="#accessibility">Accessibility</a></li>
+      </ul>
+      <div class="section-label">Examples</div>
+      <ul>
+        <li><a href="#examples">All Examples</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <div class="meta">
@@ -157,17 +191,28 @@
           Common uses include email/phone lists, address lines, and any repeatable form section that needs add/remove/edit
           capabilities while still posting data back as normal HTML form fields.
         </p>
+        <h3>Key Features</h3>
+        <ul>
+          <li><strong>Template-driven:</strong> Full control over display and edit layouts via light DOM templates</li>
+          <li><strong>Validation:</strong> JSON Schema-like validation with i18n support</li>
+          <li><strong>Modal editing:</strong> Optional modal overlay for edit mode</li>
+          <li><strong>Undo/Redo:</strong> <span class="badge badge-new">NEW</span> Built-in history management</li>
+          <li><strong>Array reordering:</strong> <span class="badge badge-new">NEW</span> Move rows up/down with buttons or API</li>
+          <li><strong>Batch operations:</strong> <span class="badge badge-new">NEW</span> Select and operate on multiple rows</li>
+          <li><strong>Form integration:</strong> <span class="badge badge-new">NEW</span> FormData serialization, validity checking</li>
+          <li><strong>Error boundary:</strong> <span class="badge badge-new">NEW</span> Graceful error handling with debug mode</li>
+        </ul>
       </section>
 
       <section id="installation">
         <h2>Installation</h2>
         <h3>From npm</h3>
-        <pre><code>npm install @colmkenna/ck-webcomponents/ck-editable-array
+        <pre><code>npm install @colmkenna/ck-editable-array
 
 // register once in your app entry
-import '@colmkenna/ck-webcomponents/ck-editable-array';</code></pre>
+import '@colmkenna/ck-editable-array';</code></pre>
         <h3>From CDN</h3>
-        <pre><code>&lt;script src="https://unpkg.com/@colmkenna/ck-webcomponents/ck-editable-array@latest/dist/ck-editable-array/ck-editable-array.min.js"&gt;&lt;/script&gt;</code></pre>
+        <pre><code>&lt;script src="https://unpkg.com/@colmkenna/ck-editable-array@latest/dist/ck-editable-array/ck-editable-array.min.js"&gt;&lt;/script&gt;</code></pre>
         <p class="note">
           In this repo, example pages use <code>../dist/ck-editable-array/ck-editable-array.esm.js</code>.
         </p>
@@ -229,7 +274,7 @@ import '@colmkenna/ck-webcomponents/ck-editable-array';</code></pre>
               <td><code>modal-edit</code></td>
               <td>boolean</td>
               <td>absent</td>
-              <td>When present, renders the edit template in a modal dialog instead of inline. The modal uses <code>::part(modal)</code> for the overlay and <code>::part(modal-surface)</code> for the dialog surface, both fully styleable.</td>
+              <td>When present, renders the edit template in a modal dialog instead of inline.</td>
             </tr>
           </tbody>
         </table>
@@ -244,13 +289,13 @@ import '@colmkenna/ck-webcomponents/ck-editable-array';</code></pre>
               <td><code>data</code></td>
               <td><code>unknown[]</code></td>
               <td><code>[]</code></td>
-              <td>Array of rows (primitives or objects). The getter returns a deep-cloned, public-safe snapshot.</td>
+              <td>Array of rows (primitives or objects). Getter returns a deep-cloned snapshot.</td>
             </tr>
             <tr>
               <td><code>schema</code></td>
               <td>object | null</td>
               <td><code>null</code></td>
-              <td>JSON-schema-like object supporting <code>required</code> and <code>properties[field].minLength</code>.</td>
+              <td>JSON-schema-like object supporting <code>required</code>, <code>minLength</code>, <code>maxLength</code>, <code>pattern</code>, <code>type</code>.</td>
             </tr>
             <tr>
               <td><code>newItemFactory</code></td>
@@ -262,13 +307,25 @@ import '@colmkenna/ck-webcomponents/ck-editable-array';</code></pre>
               <td><code>i18n</code></td>
               <td><code>I18nMessages</code></td>
               <td><code>undefined</code></td>
-              <td>Custom validation error message callbacks. Supports <code>required(field)</code> and <code>minLength(field, min)</code> functions.</td>
+              <td>Custom validation error message callbacks.</td>
             </tr>
             <tr>
               <td><code>modalEdit</code></td>
               <td>boolean</td>
               <td><code>false</code></td>
               <td>Property mirror of the <code>modal-edit</code> attribute.</td>
+            </tr>
+            <tr>
+              <td><code>value</code></td>
+              <td>string</td>
+              <td><code>'[]'</code></td>
+              <td><span class="badge badge-new">NEW</span> Get/set data as JSON string.</td>
+            </tr>
+            <tr>
+              <td><code>form</code></td>
+              <td>HTMLFormElement | null</td>
+              <td><code>null</code></td>
+              <td><span class="badge badge-new">NEW</span> Reference to the associated form element (read-only).</td>
             </tr>
           </tbody>
         </table>
@@ -283,29 +340,54 @@ import '@colmkenna/ck-webcomponents/ck-editable-array';</code></pre>
           <tbody>
             <tr>
               <td><code>datachanged</code></td>
-              <td>Whenever a row is added, saved, deleted, restored, or edited (outside of edit mode).</td>
+              <td>Data is added, saved, deleted, restored, reordered, or edited.</td>
               <td><code>{ data: unknown[] }</code></td>
             </tr>
             <tr>
               <td><code>beforetogglemode</code></td>
-              <td>Right before a row switches between display and edit.</td>
-              <td><code>{ index, from, to }</code>, cancelable via <code>event.preventDefault()</code>.</td>
+              <td>Before a row switches between display and edit. <strong>Cancelable.</strong></td>
+              <td><code>{ index, from, to }</code></td>
             </tr>
             <tr>
               <td><code>aftertogglemode</code></td>
-              <td>Immediately after a row has switched mode.</td>
+              <td>After a row has switched mode.</td>
               <td><code>{ index, mode }</code></td>
+            </tr>
+            <tr>
+              <td><code>undo</code></td>
+              <td><span class="badge badge-new">NEW</span> After an undo operation.</td>
+              <td><code>{ data: unknown[] }</code></td>
+            </tr>
+            <tr>
+              <td><code>redo</code></td>
+              <td><span class="badge badge-new">NEW</span> After a redo operation.</td>
+              <td><code>{ data: unknown[] }</code></td>
+            </tr>
+            <tr>
+              <td><code>reorder</code></td>
+              <td><span class="badge badge-new">NEW</span> After a row is moved.</td>
+              <td><code>{ fromIndex, toIndex, data }</code></td>
+            </tr>
+            <tr>
+              <td><code>selectionchanged</code></td>
+              <td><span class="badge badge-new">NEW</span> When row selection changes.</td>
+              <td><code>{ selectedIndices: number[] }</code></td>
+            </tr>
+            <tr>
+              <td><code>rendererror</code></td>
+              <td><span class="badge badge-new">NEW</span> When a render error occurs.</td>
+              <td><code>{ error, context }</code></td>
             </tr>
           </tbody>
         </table>
         <pre><code>const el = document.querySelector('ck-editable-array');
-el.addEventListener('datachanged', (e) =&gt; {
-  console.log('New data:', e.detail.data);
-});</code></pre>
+el.addEventListener('datachanged', (e) =&gt; console.log('New data:', e.detail.data));
+el.addEventListener('reorder', (e) =&gt; console.log(`Moved from ${e.detail.fromIndex} to ${e.detail.toIndex}`));
+el.addEventListener('selectionchanged', (e) =&gt; console.log('Selected:', e.detail.selectedIndices));</code></pre>
       </section>
 
       <section id="templates">
-        <h2>Templates &amp; slots</h2>
+        <h2>Templates &amp; Slots</h2>
         <h3>Required templates</h3>
         <ul>
           <li><code>template[slot="display"]</code> – row layout in read-only mode.</li>
@@ -318,46 +400,366 @@ el.addEventListener('datachanged', (e) =&gt; {
           <li><code>button[slot="button-edit"]</code>, <code>button[slot="button-save"]</code>, etc. – custom action buttons.</li>
         </ul>
         <h3>Binding markers</h3>
-        <ul>
-          <li><code>data-bind="field"</code> – bind text/value to a row field (supports nested paths).</li>
-          <li><code>data-action="toggle|save|cancel|delete|restore|add"</code> – wire up built-in actions.</li>
-          <li><code>data-field-error="field"</code> – container for validation messages for that field.</li>
-          <li><code>data-error-summary</code>, <code>data-error-count</code> – optional row-level validation summary.</li>
-        </ul>
-          <h3>Custom action buttons</h3>
-          <p>
-            You can provide your own buttons inside templates and the light DOM; the element wires to buttons using
-            <code>data-action="..."</code>. The Add button is also a slot (<code>slot="add-button"</code>), which lets you inject
-            arbitrary markup or an icon while preserving the built-in behaviour.
-          </p>
-          <pre><code>&lt;!-- Add button (light DOM slot) --&gt;
-  &lt;button slot="add-button" data-action="add" class="add-button"&gt;+ Add&lt;/button&gt;
+        <table>
+          <thead>
+            <tr><th>Attribute</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>data-bind="field"</code></td><td>Bind text/value to a row field (supports nested paths like <code>person.name</code>).</td></tr>
+            <tr><td><code>data-action="..."</code></td><td>Wire up built-in actions (see table below).</td></tr>
+            <tr><td><code>data-field-error="field"</code></td><td>Container for validation messages for that field.</td></tr>
+            <tr><td><code>data-error-summary</code></td><td>Optional row-level validation summary.</td></tr>
+            <tr><td><code>data-error-count</code></td><td>Optional error count display.</td></tr>
+          </tbody>
+        </table>
+        <h3>Action buttons</h3>
+        <table>
+          <thead>
+            <tr><th>Action</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>data-action="add"</code></td><td>Add a new row using <code>newItemFactory</code>.</td></tr>
+            <tr><td><code>data-action="toggle"</code></td><td>Toggle between display and edit mode.</td></tr>
+            <tr><td><code>data-action="save"</code></td><td>Save edits and exit edit mode.</td></tr>
+            <tr><td><code>data-action="cancel"</code></td><td>Cancel edits and revert to original.</td></tr>
+            <tr><td><code>data-action="delete"</code></td><td>Mark row as deleted (soft delete).</td></tr>
+            <tr><td><code>data-action="restore"</code></td><td>Restore a deleted row.</td></tr>
+            <tr><td><code>data-action="move-up"</code></td><td><span class="badge badge-new">NEW</span> Move row up in the array.</td></tr>
+            <tr><td><code>data-action="move-down"</code></td><td><span class="badge badge-new">NEW</span> Move row down in the array.</td></tr>
+            <tr><td><code>data-action="select"</code></td><td><span class="badge badge-new">NEW</span> Toggle row selection (for checkboxes).</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-  &lt;!-- Custom buttons inside templates --&gt;
-  &lt;template slot="display"&gt;
-    &lt;button data-action="toggle" title="Edit"&gt;✎&lt;/button&gt;
-    &lt;button data-action="delete" title="Delete"&gt;🗑&lt;/button&gt;
-  &lt;/template&gt;</code></pre>
+      <section id="undo-redo">
+        <h2>Undo/Redo <span class="badge badge-new">NEW</span></h2>
+        <p>Built-in history management allows users to undo and redo data changes.</p>
+        
+        <h3>Properties</h3>
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>canUndo</code></td><td>boolean</td><td>Whether an undo operation is available (read-only).</td></tr>
+            <tr><td><code>canRedo</code></td><td>boolean</td><td>Whether a redo operation is available (read-only).</td></tr>
+            <tr><td><code>maxHistorySize</code></td><td>number</td><td>Maximum number of history states (default: 50).</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Methods</h3>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>undo()</code></td><td>Restore the previous data state. Fires <code>undo</code> and <code>datachanged</code> events.</td></tr>
+            <tr><td><code>redo()</code></td><td>Restore the next data state. Fires <code>redo</code> and <code>datachanged</code> events.</td></tr>
+            <tr><td><code>clearHistory()</code></td><td>Clear all undo/redo history.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Example</h3>
+        <pre><code>const el = document.querySelector('ck-editable-array');
+
+// Configure history
+el.maxHistorySize = 100;
+
+// Add undo/redo buttons
+undoBtn.addEventListener('click', () =&gt; el.undo());
+redoBtn.addEventListener('click', () =&gt; el.redo());
+
+// Update button states
+el.addEventListener('datachanged', () =&gt; {
+  undoBtn.disabled = !el.canUndo;
+  redoBtn.disabled = !el.canRedo;
+});
+
+// Listen for undo/redo events
+el.addEventListener('undo', (e) =&gt; console.log('Undone to:', e.detail.data));
+el.addEventListener('redo', (e) =&gt; console.log('Redone to:', e.detail.data));</code></pre>
+      </section>
+
+      <section id="reordering">
+        <h2>Array Reordering <span class="badge badge-new">NEW</span></h2>
+        <p>Reorder rows programmatically or via action buttons.</p>
+
+        <h3>Methods</h3>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>moveUp(rowIndex)</code></td><td>Move row up by one position.</td></tr>
+            <tr><td><code>moveDown(rowIndex)</code></td><td>Move row down by one position.</td></tr>
+            <tr><td><code>moveTo(fromIndex, toIndex)</code></td><td>Move row to a specific position (clamps to valid range).</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Using action buttons</h3>
+        <pre><code>&lt;template slot="display"&gt;
+  &lt;div class="row"&gt;
+    &lt;span data-bind="name"&gt;&lt;/span&gt;
+    &lt;button data-action="move-up" title="Move up"&gt;↑&lt;/button&gt;
+    &lt;button data-action="move-down" title="Move down"&gt;↓&lt;/button&gt;
+    &lt;button data-action="toggle"&gt;Edit&lt;/button&gt;
+    &lt;button data-action="delete"&gt;Delete&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;</code></pre>
+        <p class="note">Move buttons are automatically disabled for first/last rows and when editing.</p>
+
+        <h3>Programmatic reordering</h3>
+        <pre><code>const el = document.querySelector('ck-editable-array');
+
+// Move first item to the end
+el.moveTo(0, el.data.length - 1);
+
+// Listen for reorder events
+el.addEventListener('reorder', (e) =&gt; {
+  console.log(`Moved from ${e.detail.fromIndex} to ${e.detail.toIndex}`);
+});</code></pre>
+      </section>
+
+      <section id="batch-operations">
+        <h2>Batch Operations <span class="badge badge-new">NEW</span></h2>
+        <p>Select multiple rows and perform bulk operations.</p>
+
+        <h3>Selection Properties</h3>
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>selectedIndices</code></td><td>number[]</td><td>Array of selected row indices (read-only).</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Selection Methods</h3>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>select(rowIndex)</code></td><td>Select a row by index.</td></tr>
+            <tr><td><code>deselect(rowIndex)</code></td><td>Deselect a row by index.</td></tr>
+            <tr><td><code>toggleSelection(rowIndex)</code></td><td>Toggle selection of a row.</td></tr>
+            <tr><td><code>selectAll()</code></td><td>Select all rows.</td></tr>
+            <tr><td><code>deselectAll()</code></td><td>Deselect all rows.</td></tr>
+            <tr><td><code>clearSelection()</code></td><td>Clear all selections (alias for deselectAll).</td></tr>
+            <tr><td><code>isSelected(rowIndex)</code></td><td>Check if a row is selected.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Batch Operation Methods</h3>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>deleteSelected()</code></td><td>Remove all selected rows from the array.</td></tr>
+            <tr><td><code>markSelectedDeleted()</code></td><td>Mark all selected rows as deleted (soft delete).</td></tr>
+            <tr><td><code>bulkUpdate(updates)</code></td><td>Apply property updates to all selected rows.</td></tr>
+            <tr><td><code>getSelectedData()</code></td><td>Get data for all selected rows.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Using selection checkboxes</h3>
+        <pre><code>&lt;template slot="display"&gt;
+  &lt;div class="row"&gt;
+    &lt;input type="checkbox" data-action="select" /&gt;
+    &lt;span data-bind="name"&gt;&lt;/span&gt;
+    &lt;button data-action="toggle"&gt;Edit&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;!-- Batch action buttons outside the component --&gt;
+&lt;button id="selectAll"&gt;Select All&lt;/button&gt;
+&lt;button id="deleteSelected"&gt;Delete Selected&lt;/button&gt;
+
+&lt;script&gt;
+const el = document.querySelector('ck-editable-array');
+
+document.getElementById('selectAll').addEventListener('click', () =&gt; el.selectAll());
+document.getElementById('deleteSelected').addEventListener('click', () =&gt; el.deleteSelected());
+
+el.addEventListener('selectionchanged', (e) =&gt; {
+  console.log('Selected indices:', e.detail.selectedIndices);
+});
+&lt;/script&gt;</code></pre>
+
+        <h3>Bulk updates example</h3>
+        <pre><code>// Select specific rows
+el.select(0);
+el.select(2);
+
+// Update all selected rows
+el.bulkUpdate({ status: 'archived', updatedAt: new Date().toISOString() });
+
+// Get selected data
+const selectedData = el.getSelectedData();
+console.log('Selected rows:', selectedData);</code></pre>
+      </section>
+
+      <section id="form-integration">
+        <h2>Form Integration <span class="badge badge-new">NEW</span></h2>
+        <p>Integrate with HTML forms for submission and validation.</p>
+
+        <h3>Properties</h3>
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>value</code></td><td>string</td><td>Get/set data as a JSON string.</td></tr>
+            <tr><td><code>form</code></td><td>HTMLFormElement | null</td><td>Reference to the containing form element (read-only).</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Methods</h3>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>toFormData()</code></td><td>Returns a FormData object with all rows serialized.</td></tr>
+            <tr><td><code>toJSON(space?)</code></td><td>Returns data as a JSON string. Optional <code>space</code> for pretty-printing.</td></tr>
+            <tr><td><code>checkValidity()</code></td><td>Returns true if all rows pass validation.</td></tr>
+            <tr><td><code>reportValidity()</code></td><td>Check validity and update UI to show validation state.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>FormData serialization</h3>
+        <pre><code>const el = document.querySelector('ck-editable-array');
+el.setAttribute('name', 'contacts');
+el.data = [
+  { name: 'Alice', email: 'alice@example.com' },
+  { name: 'Bob', email: 'bob@example.com' }
+];
+
+// Get as FormData
+const formData = el.toFormData();
+// Results in:
+// contacts[0][name] = 'Alice'
+// contacts[0][email] = 'alice@example.com'
+// contacts[1][name] = 'Bob'
+// contacts[1][email] = 'bob@example.com'
+
+// Submit with fetch
+fetch('/api/contacts', {
+  method: 'POST',
+  body: formData
+});</code></pre>
+
+        <h3>JSON value property</h3>
+        <pre><code>// Get as JSON string
+const json = el.value;
+console.log(json); // '[{"name":"Alice"},{"name":"Bob"}]'
+
+// Set from JSON string
+el.value = '[{"name":"Charlie"}]';
+
+// Pretty-print JSON
+console.log(el.toJSON(2));</code></pre>
+
+        <h3>Validation integration</h3>
+        <pre><code>const form = document.querySelector('form');
+const el = document.querySelector('ck-editable-array');
+
+el.schema = {
+  required: ['name', 'email'],
+  properties: {
+    name: { minLength: 2 },
+    email: { pattern: '^[^@]+@[^@]+\\.[^@]+$' }
+  }
+};
+
+form.addEventListener('submit', (e) =&gt; {
+  if (!el.checkValidity()) {
+    e.preventDefault();
+    el.reportValidity(); // Show validation UI
+    return;
+  }
+  // Form is valid, proceed with submission
+});</code></pre>
+      </section>
+
+      <section id="error-boundary">
+        <h2>Error Boundary <span class="badge badge-new">NEW</span></h2>
+        <p>Graceful error handling prevents component crashes.</p>
+
+        <h3>Properties</h3>
+        <table>
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>hasError</code></td><td>boolean</td><td>Whether the component has encountered an error (read-only).</td></tr>
+            <tr><td><code>lastError</code></td><td>Error | null</td><td>The last error that occurred (read-only).</td></tr>
+            <tr><td><code>debug</code></td><td>boolean</td><td>Enable verbose error logging to console.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Methods</h3>
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>clearError()</code></td><td>Clear the error state.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Error handling</h3>
+        <pre><code>const el = document.querySelector('ck-editable-array');
+
+// Enable debug mode for development
+el.debug = true;
+
+// Listen for render errors
+el.addEventListener('rendererror', (e) =&gt; {
+  console.error('Render error:', e.detail.error);
+  console.error('Context:', e.detail.context);
+});
+
+// Check error state
+if (el.hasError) {
+  console.log('Last error:', el.lastError);
+  el.clearError();
+}</code></pre>
+
+        <h3>Graceful handling</h3>
+        <p>The component gracefully handles:</p>
+        <ul>
+          <li>Invalid data types (non-arrays)</li>
+          <li>Missing templates</li>
+          <li>Null/undefined values in data array</li>
+          <li>Invalid schema configurations</li>
+          <li>Invalid regex patterns in validation</li>
+          <li>Circular references in data (falls back to shallow copy)</li>
+        </ul>
       </section>
 
       <section id="css">
-        <h2>CSS &amp; theming</h2>
+        <h2>CSS &amp; Theming</h2>
         <p>
-          The component uses an open shadow DOM. It provides minimal built-in styles (a <code>.hidden</code> helper and
-          modal overlay styling). All row layout and typography come from your templates and optional <code>style[slot="styles"]</code>.
+          The component uses an open shadow DOM. It provides minimal built-in styles. All row layout comes from your templates.
         </p>
         <h3>Shadow parts</h3>
-        <ul>
-          <li><code>::part(root)</code> – root container.</li>
-          <li><code>::part(rows)</code> – rows container.</li>
-          <li><code>::part(add-button)</code> – Add button container.</li>
-          <li><code>::part(modal)</code> – modal overlay (when <code>modal-edit</code> is used). Style the backdrop, background color, and blur effects here.</li>
-          <li><code>::part(modal-surface)</code> – modal dialog surface. Style the dialog box, borders, shadows, and animations here.</li>
-        </ul>
+        <table>
+          <thead>
+            <tr><th>Part</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>::part(root)</code></td><td>Root container element.</td></tr>
+            <tr><td><code>::part(rows)</code></td><td>Container for all row elements.</td></tr>
+            <tr><td><code>::part(add-button)</code></td><td>Add button container.</td></tr>
+            <tr><td><code>::part(modal)</code></td><td>Modal overlay (when <code>modal-edit</code> is used).</td></tr>
+            <tr><td><code>::part(modal-surface)</code></td><td>Modal dialog surface.</td></tr>
+          </tbody>
+        </table>
         <pre><code>ck-editable-array {
   display: block;
   max-width: 720px;
-  margin: 1rem auto;
 }
 
 ck-editable-array::part(root) {
@@ -366,7 +768,6 @@ ck-editable-array::part(root) {
   border-radius: 8px;
 }
 
-/* Style modal overlay and surface */
 ck-editable-array::part(modal) {
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
@@ -378,151 +779,72 @@ ck-editable-array::part(modal-surface) {
   padding: 24px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }</code></pre>
-      <h3>Quick example: Custom row styles</h3>
-      <p>Use <code>&lt;style slot="styles"&gt;</code> inside your component to mirror styles into the shadow root and use parts for high-level host styling.</p>
-      <pre><code>&lt;ck-editable-array id="styled" name="tags"&gt;
-  &lt;style slot="styles"&gt;
-    .row { padding: 10px; border-radius: 6px; background: #fff; }
-    .row .label { font-weight: 600; }
-  &lt;/style&gt;
-  &lt;template slot="display"&gt;
-    &lt;div class="row"&gt;&lt;span class="label" data-bind="name"&gt;&lt;/span&gt;&lt;/div&gt;
-  &lt;/template&gt;
-  &lt;template slot="edit"&gt;...&lt;/template&gt;
-&lt;/ck-editable-array&gt;
-
-/* Host-level styling */
-ck-editable-array::part(root) { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }</code></pre>
-      <p class="note">Full runnable example: <a href="ck-editable-array-example-custom-css.html">Custom CSS example – styling with parts and slots</a></p>
       </section>
 
       <section id="css-vars">
-        <h2>CSS custom properties (theming)</h2>
-        <p>
-          The component exposes CSS custom properties for consistent theming. Override these on the component element or any ancestor.
-        </p>
+        <h2>CSS Custom Properties</h2>
         <table>
           <thead>
             <tr><th>Property</th><th>Default</th><th>Description</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td><code>--ck-row-padding</code></td>
-              <td><code>12px</code></td>
-              <td>Padding for row elements</td>
-            </tr>
-            <tr>
-              <td><code>--ck-error-color</code></td>
-              <td><code>#dc3545</code></td>
-              <td>Color for validation errors (borders, text)</td>
-            </tr>
-            <tr>
-              <td><code>--ck-border-radius</code></td>
-              <td><code>4px</code></td>
-              <td>Border radius for elements</td>
-            </tr>
-            <tr>
-              <td><code>--ck-border-color</code></td>
-              <td><code>#ddd</code></td>
-              <td>Default border color</td>
-            </tr>
-            <tr>
-              <td><code>--ck-focus-color</code></td>
-              <td><code>#0066cc</code></td>
-              <td>Focus indicator color</td>
-            </tr>
-            <tr>
-              <td><code>--ck-disabled-opacity</code></td>
-              <td><code>0.5</code></td>
-              <td>Opacity for disabled elements</td>
-            </tr>
+            <tr><td><code>--ck-row-padding</code></td><td><code>12px</code></td><td>Padding for row elements</td></tr>
+            <tr><td><code>--ck-error-color</code></td><td><code>#dc3545</code></td><td>Color for validation errors</td></tr>
+            <tr><td><code>--ck-border-radius</code></td><td><code>4px</code></td><td>Border radius for elements</td></tr>
+            <tr><td><code>--ck-border-color</code></td><td><code>#ddd</code></td><td>Default border color</td></tr>
+            <tr><td><code>--ck-focus-color</code></td><td><code>#0066cc</code></td><td>Focus indicator color</td></tr>
+            <tr><td><code>--ck-disabled-opacity</code></td><td><code>0.5</code></td><td>Opacity for disabled elements</td></tr>
           </tbody>
         </table>
-        <h3>Override example</h3>
-        <pre><code>/* Apply a red theme for errors */
-ck-editable-array {
+        <pre><code>ck-editable-array {
   --ck-error-color: #e74c3c;
   --ck-border-radius: 8px;
   --ck-focus-color: #3498db;
-}
-
-/* Theme from a parent container */
-.dark-theme ck-editable-array {
-  --ck-error-color: #ff6b6b;
-  --ck-border-color: #4a5568;
 }</code></pre>
-        <p class="note">Full runnable example: <a href="ck-editable-array-example-theming.html">Theming example – CSS custom properties</a></p>
       </section>
 
       <section id="i18n">
         <h2>Internationalization (i18n)</h2>
-        <p>
-          Customize validation error messages for different languages using the <code>i18n</code> property.
-        </p>
-        <h3>I18nMessages interface</h3>
+        <p>Customize validation error messages for different languages.</p>
         <pre><code>interface I18nMessages {
   required?: (field: string) =&gt; string;
   minLength?: (field: string, min: number) =&gt; string;
+  maxLength?: (field: string, max: number) =&gt; string;
+  pattern?: (field: string) =&gt; string;
+  type?: (field: string, expectedType: string) =&gt; string;
 }</code></pre>
-        <h3>Default messages (English)</h3>
-        <ul>
-          <li><strong>Required:</strong> <code>"${field} is required"</code></li>
-          <li><strong>MinLength:</strong> <code>"${field} must be at least ${min} characters"</code></li>
-        </ul>
-        <h3>Custom messages example</h3>
-        <pre><code>const el = document.querySelector('ck-editable-array');
-
-// Spanish messages
+        <pre><code>// Spanish messages
 el.i18n = {
   required: (field) =&gt; `${field} es obligatorio`,
-  minLength: (field, min) =&gt; `${field} debe tener al menos ${min} caracteres`
-};
-
-// German messages
-el.i18n = {
-  required: (field) =&gt; `${field} ist erforderlich`,
-  minLength: (field, min) =&gt; `${field} muss mindestens ${min} Zeichen haben`
-};
-
-// French messages
-el.i18n = {
-  required: (field) =&gt; `${field} est requis`,
-  minLength: (field, min) =&gt; `${field} doit contenir au moins ${min} caractères`
+  minLength: (field, min) =&gt; `${field} debe tener al menos ${min} caracteres`,
+  maxLength: (field, max) =&gt; `${field} no puede exceder ${max} caracteres`,
+  pattern: (field) =&gt; `${field} tiene un formato inválido`,
+  type: (field, type) =&gt; `${field} debe ser de tipo ${type}`
 };</code></pre>
-        <p class="note">Full runnable example: <a href="ck-editable-array-example-i18n.html">i18n example – localized validation messages</a></p>
       </section>
 
       <section id="frameworks">
-        <h2>Using with frameworks</h2>
+        <h2>Using with Frameworks</h2>
 
         <h3>Razor (.cshtml)</h3>
-        <pre><code>&lt;script src="https://unpkg.com/@colmkenna/ck-webcomponents/ck-editable-array@latest/dist/ck-editable-array/ck-editable-array.min.js"&gt;&lt;/script&gt;
+        <pre><code>&lt;script src="https://unpkg.com/@colmkenna/ck-editable-array@latest/dist/ck-editable-array/ck-editable-array.min.js"&gt;&lt;/script&gt;
 
 &lt;form asp-action="Save"&gt;
   &lt;ck-editable-array id="people" name="People"&gt;
     &lt;template slot="display"&gt;
-      &lt;div&gt;
-        &lt;span data-bind="name"&gt;&lt;/span&gt;
-        &lt;button data-action="toggle"&gt;Edit&lt;/button&gt;
-      &lt;/div&gt;
+      &lt;div&gt;&lt;span data-bind="name"&gt;&lt;/span&gt; &lt;button data-action="toggle"&gt;Edit&lt;/button&gt;&lt;/div&gt;
     &lt;/template&gt;
     &lt;template slot="edit"&gt;
-      &lt;div&gt;
-        &lt;input data-bind="name" /&gt;
-        &lt;button data-action="save"&gt;Save&lt;/button&gt;
-        &lt;button data-action="cancel"&gt;Cancel&lt;/button&gt;
-      &lt;/div&gt;
+      &lt;div&gt;&lt;input data-bind="name" /&gt; &lt;button data-action="save"&gt;Save&lt;/button&gt;&lt;/div&gt;
     &lt;/template&gt;
   &lt;/ck-editable-array&gt;
 &lt;/form&gt;</code></pre>
 
         <h3>Blazor (.razor)</h3>
-        <pre><code>&lt;ck-editable-array id="peopleArray" @ref="arrayEl" name="person"&gt;...templates...&lt;/ck-editable-array&gt;
+        <pre><code>&lt;ck-editable-array id="peopleArray" @ref="arrayEl" name="person"&gt;...&lt;/ck-editable-array&gt;
 
 @code {
   private ElementReference arrayEl;
-  private List&lt;Person&gt; People = new() { new("Alice"), new("Bob") };
-
   protected override async Task OnAfterRenderAsync(bool firstRender) {
     if (firstRender) {
       await JS.InvokeVoidAsync("initEditableArray", arrayEl, People);
@@ -531,7 +853,7 @@ el.i18n = {
 }</code></pre>
 
         <h3>React</h3>
-        <pre><code>import '@colmkenna/ck-webcomponents/ck-editable-array';
+        <pre><code>import '@colmkenna/ck-editable-array';
 import { useEffect, useRef } from 'react';
 
 function People() {
@@ -544,7 +866,7 @@ function People() {
     el.addEventListener('datachanged', handler);
     return () =&gt; el.removeEventListener('datachanged', handler);
   }, []);
-  return (&lt;ck-editable-array ref={ref} name="person"&gt;...templates...&lt;/ck-editable-array&gt;);
+  return &lt;ck-editable-array ref={ref} name="person"&gt;...&lt;/ck-editable-array&gt;;
 }</code></pre>
 
         <h3>Angular</h3>
@@ -552,19 +874,19 @@ function People() {
 schemas: [CUSTOM_ELEMENTS_SCHEMA]
 
 // app.component.html
-&lt;ck-editable-array #arrayEl name="person"&gt;...templates...&lt;/ck-editable-array&gt;
+&lt;ck-editable-array #arrayEl name="person"&gt;...&lt;/ck-editable-array&gt;
 
 // app.component.ts
-@ViewChild('arrayEl') arrayEl!: ElementRef&lt;HTMLElement&gt;;
+@ViewChild('arrayEl') arrayEl!: ElementRef;
 ngAfterViewInit() {
   const el: any = this.arrayEl.nativeElement;
-  el.data = [{ name: 'Alice' }, { name: 'Bob' }];
+  el.data = [{ name: 'Alice' }];
 }</code></pre>
       </section>
 
       <section id="examples">
         <h2>Examples</h2>
-        <p>Open these files directly in a browser from the <code>help/</code> folder, or start from the <a href="index.html">Documentation Index</a>:</p>
+        <p>Open these files directly from the <code>help/</code> folder:</p>
         
         <h3>Getting started</h3>
         <ul>
@@ -574,208 +896,33 @@ ngAfterViewInit() {
 
         <h3>Styling &amp; customization</h3>
         <ul>
-          <li><a href="ck-editable-array-example-custom-css.html">Custom CSS example – styling with parts and slots</a></li>
-          <li><a href="ck-editable-array-example-custom-buttons.html">Custom buttons example – using slotted action buttons</a></li>
-          <li><a href="ck-editable-array-example-theming.html">Theming example – CSS custom properties</a></li>
+          <li><a href="ck-editable-array-example-custom-css.html">Custom CSS – styling with parts and slots</a></li>
+          <li><a href="ck-editable-array-example-custom-buttons.html">Custom buttons – slotted action buttons</a></li>
+          <li><a href="ck-editable-array-example-theming.html">Theming – CSS custom properties</a></li>
         </ul>
 
         <h3>Modal editing</h3>
         <ul>
-          <li><a href="ck-editable-array-example-modal-edit.html">Modal edit example – editing in an overlay dialog</a></li>
-          <li><a href="ck-editable-array-example-modal-styled.html">Styled modal example – custom modal overlay and surface styling</a></li>
-          <li><a href="ck-editable-array-example-modal-validation.html">Modal validation example – required fields and error messaging</a></li>
+          <li><a href="ck-editable-array-example-modal-edit.html">Modal edit – editing in overlay dialog</a></li>
+          <li><a href="ck-editable-array-example-modal-styled.html">Styled modal – custom overlay styling</a></li>
+          <li><a href="ck-editable-array-example-modal-validation.html">Modal validation – required fields</a></li>
         </ul>
 
         <h3>Form inputs &amp; localization</h3>
         <ul>
-          <li><a href="ck-editable-array-example-inputs.html">All input types – text, select, radio, checkbox, multi-select</a></li>
-          <li><a href="ck-editable-array-example-i18n.html">i18n example – localized validation messages</a></li>
+          <li><a href="ck-editable-array-example-inputs.html">All input types – text, select, radio, checkbox</a></li>
+          <li><a href="ck-editable-array-example-i18n.html">i18n – localized validation messages</a></li>
         </ul>
-      </section>
-
-      <section id="example-custom-css">
-        <h2>Custom CSS example (inlined)</h2>
-        <p>Short extract showing CSS mirroring and host parts (full runnable example in the help folder).</p>
-        <pre><code>&lt;ck-editable-array&gt;
-  &lt;style slot="styles"&gt;
-    .row { padding: 10px; border-radius: 6px; background: #fff; }
-    .field { font-size: 14px; }
-  &lt;/style&gt;
-  &lt;template slot="display"&gt;&lt;div class="row"&gt;&lt;span data-bind="name"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/template&gt;
-&lt;/ck-editable-array&gt;</code></pre>
-        <p class="note">Open the full example: <a href="ck-editable-array-example-custom-css.html">Custom CSS example – styling with parts and slots</a></p>
-      </section>
-
-      <section id="example-custom-buttons">
-        <h2>Custom buttons example (inlined)</h2>
-        <p>Short extract showing slotted Add button and custom template buttons wired with <code>data-action</code>.</p>
-        <pre><code>&lt;ck-editable-array&gt;
-  &lt;template slot="display"&gt;
-    &lt;div&gt;
-      &lt;span data-bind="title"&gt;&lt;/span&gt;
-      &lt;button data-action="toggle"&gt;✎&lt;/button&gt;
-      &lt;button data-action="delete"&gt;🗑&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/template&gt;
-  &lt;button slot="add-button" data-action="add"&gt;+ Add&lt;/button&gt;
-&lt;/ck-editable-array&gt;</code></pre>
-        <p class="note">Open the full example: <a href="ck-editable-array-example-custom-buttons.html">Custom buttons example – using slotted action buttons</a></p>
-      </section>
-
-      <section id="example-modal-edit">
-        <h2>Modal edit example (inlined)</h2>
-        <p>Enable <code>modal-edit</code> to render the edit template inside a built-in modal overlay. Display rows stay inline while editing happens in a dialog.</p>
-        <pre><code>&lt;ck-editable-array modal-edit&gt;
-  &lt;template slot="display"&gt;
-    &lt;div&gt;
-      &lt;span data-bind="name"&gt;&lt;/span&gt;
-      &lt;button data-action="toggle"&gt;Edit&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/template&gt;
-  &lt;template slot="edit"&gt;
-    &lt;div&gt;
-      &lt;input data-bind="name" /&gt;
-      &lt;button data-action="save"&gt;Save&lt;/button&gt;
-      &lt;button data-action="cancel"&gt;Cancel&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/template&gt;
-&lt;/ck-editable-array&gt;</code></pre>
-        <p class="note">Open the full example: <a href="ck-editable-array-example-modal-edit.html">Modal edit example – editing in an overlay dialog</a></p>
-      </section>
-
-      <section id="example-modal-styled">
-        <h2>Styled modal example (inlined)</h2>
-        <p>Customize the modal overlay and dialog surface using <code>::part(modal)</code> and <code>::part(modal-surface)</code>. Apply backdrop blur, gradients, shadows, and animations.</p>
-        <pre><code>/* Style the modal overlay with gradient and blur */
-ck-editable-array::part(modal) {
-  background: linear-gradient(135deg, rgba(102,126,234,0.85), rgba(118,75,162,0.85));
-  backdrop-filter: blur(8px);
-}
-
-/* Style the dialog surface */
-ck-editable-array::part(modal-surface) {
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 32px;
-  max-width: 600px;
-  box-shadow: 0 25px 70px rgba(0,0,0,0.4);
-  animation: slideIn 0.3s ease-out;
-}</code></pre>
-        <p class="note">Open the full example: <a href="ck-editable-array-example-modal-styled.html">Styled modal example – custom modal overlay and surface styling</a></p>
-      </section>
-
-      <section id="validation-modal">
-        <h2>Validation in modal edit</h2>
-        <p>
-          Assign a <code>schema</code> to enable validation. Use <code>[data-field-error]</code> for field messages and
-          <code>[data-error-summary]</code> for row summaries. Inputs get <code>aria-invalid</code> when failing rules, and the
-          Save button is disabled until the row is valid.
-        </p>
-        <pre><code>&lt;ck-editable-array id="ex" modal-edit&gt;
-  &lt;template slot="edit"&gt;
-    &lt;div&gt;
-      &lt;div data-error-summary role="alert" aria-live="polite"&gt;&lt;/div&gt;
-      &lt;label&gt;Name &lt;input data-bind="name" /&gt; &lt;span data-field-error="name"&gt;&lt;/span&gt;&lt;/label&gt;
-      &lt;label&gt;Email &lt;input data-bind="email" /&gt; &lt;span data-field-error="email"&gt;&lt;/span&gt;&lt;/label&gt;
-      &lt;button data-action="cancel"&gt;Cancel&lt;/button&gt;
-      &lt;button data-action="save"&gt;Save&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/template&gt;
-&lt;/ck-editable-array&gt;
-
-&lt;script type="module"&gt;
-  const ex = document.getElementById('ex');
-  ex.schema = { required: ['name','email'], properties: { name: { minLength: 2 }, email: { minLength: 5 } } };
-&lt;/script&gt;</code></pre>
-        <p class="note">See the runnable modal demos above for complete working examples with validation.</p>
-      </section>
-
-      <section id="example-inputs">
-        <h2>All input types example (inlined)</h2>
-        <p>
-          The component supports multiple input types: text, textarea, select, multi-select, radio buttons, and checkbox groups.
-        </p>
-        <h3>Supported input types</h3>
-        <ul>
-          <li><strong>Text inputs:</strong> <code>&lt;input type="text|email|date|..."&gt;</code></li>
-          <li><strong>Textareas:</strong> <code>&lt;textarea&gt;</code></li>
-          <li><strong>Select dropdowns:</strong> <code>&lt;select&gt;</code> with <code>&lt;option&gt;</code> children</li>
-          <li><strong>Multi-select:</strong> <code>&lt;select multiple&gt;</code> – maps to arrays</li>
-          <li><strong>Combo (datalist):</strong> <code>&lt;input list="id"&gt;</code> paired with <code>&lt;datalist&gt;</code></li>
-          <li><strong>Radio buttons:</strong> Multiple <code>&lt;input type="radio"&gt;</code> with same <code>data-bind</code></li>
-          <li><strong>Checkbox groups:</strong> Multiple <code>&lt;input type="checkbox"&gt;</code> with same <code>data-bind</code> – maps to arrays</li>
-          <li><strong>Single checkbox:</strong> Single <code>&lt;input type="checkbox"&gt;</code> – maps to boolean</li>
-        </ul>
-        <h3>Radio buttons</h3>
-        <pre><code>&lt;template slot="edit"&gt;
-  &lt;fieldset&gt;
-    &lt;legend&gt;Priority&lt;/legend&gt;
-    &lt;label&gt;&lt;input type="radio" value="low" data-bind="priority" /&gt; Low&lt;/label&gt;
-    &lt;label&gt;&lt;input type="radio" value="medium" data-bind="priority" /&gt; Medium&lt;/label&gt;
-    &lt;label&gt;&lt;input type="radio" value="high" data-bind="priority" /&gt; High&lt;/label&gt;
-  &lt;/fieldset&gt;
-&lt;/template&gt;</code></pre>
-        <h3>Checkbox groups (array binding)</h3>
-        <pre><code>&lt;template slot="edit"&gt;
-  &lt;label&gt;&lt;input type="checkbox" value="frontend" data-bind="tags" /&gt; Frontend&lt;/label&gt;
-  &lt;label&gt;&lt;input type="checkbox" value="backend" data-bind="tags" /&gt; Backend&lt;/label&gt;
-  &lt;label&gt;&lt;input type="checkbox" value="ux" data-bind="tags" /&gt; UX&lt;/label&gt;
-&lt;/template&gt;
-
-&lt;script&gt;
-  // Data will have: { tags: ['frontend', 'ux'] }
-&lt;/script&gt;</code></pre>
-        <h3>Multi-select (array binding)</h3>
-        <pre><code>&lt;template slot="edit"&gt;
-  &lt;select multiple data-bind="skills"&gt;
-    &lt;option value="javascript"&gt;JavaScript&lt;/option&gt;
-    &lt;option value="typescript"&gt;TypeScript&lt;/option&gt;
-    &lt;option value="css"&gt;CSS&lt;/option&gt;
-  &lt;/select&gt;
-&lt;/template&gt;
-
-&lt;script&gt;
-  // Data will have: { skills: ['javascript', 'css'] }
-  // Display mode shows: "javascript, css"
-&lt;/script&gt;</code></pre>
-        <p class="note">Full runnable example: <a href="ck-editable-array-example-inputs.html">All input types – text, select, radio, checkbox, multi-select</a></p>
-      </section>
-
-      <section id="example-i18n">
-        <h2>i18n example (inlined)</h2>
-        <p>Customize validation messages for different languages.</p>
-        <pre><code>&lt;ck-editable-array id="contacts"&gt;
-  &lt;template slot="edit"&gt;
-    &lt;input data-bind="name" /&gt;
-    &lt;span data-field-error="name"&gt;&lt;/span&gt;
-    &lt;button data-action="save"&gt;Guardar&lt;/button&gt;
-    &lt;button data-action="cancel"&gt;Cancelar&lt;/button&gt;
-  &lt;/template&gt;
-&lt;/ck-editable-array&gt;
-
-&lt;script type="module"&gt;
-  const el = document.getElementById('contacts');
-  
-  // Spanish validation messages
-  el.i18n = {
-    required: (field) =&gt; `${field} es obligatorio`,
-    minLength: (field, min) =&gt; `${field} debe tener al menos ${min} caracteres`
-  };
-  
-  el.schema = {
-    required: ['name'],
-    properties: { name: { minLength: 2 } }
-  };
-&lt;/script&gt;</code></pre>
-        <p class="note">Full runnable example: <a href="ck-editable-array-example-i18n.html">i18n example – localized validation messages</a></p>
       </section>
 
       <section id="accessibility">
         <h2>Accessibility</h2>
         <ul>
-          <li>Invalid inputs receive <code>aria-invalid="true"</code> and can be linked to <code>data-field-error</code> elements.</li>
-          <li><code>data-error-summary</code> containers can be given <code>role="alert"</code> and <code>aria-live</code> for announcements.</li>
-          <li>Modal edit mode uses a dialog surface; ensure your templates provide clear labels and focus handling.</li>
+          <li>Invalid inputs receive <code>aria-invalid="true"</code>.</li>
+          <li>Error messages can be linked via <code>aria-describedby</code>.</li>
+          <li>Modal edit uses <code>role="dialog"</code> and <code>aria-modal="true"</code>.</li>
+          <li>Selection uses <code>aria-selected</code> for screen readers.</li>
+          <li>Move buttons include proper disabled states.</li>
         </ul>
       </section>
 
@@ -784,7 +931,11 @@ ck-editable-array::part(modal-surface) {
         <h3>Does it render anything without templates?</h3>
         <p>No. You must supply at least <code>display</code> and <code>edit</code> templates.</p>
         <h3>How do I submit to a server?</h3>
-        <p>Set <code>name</code> on the component and use bound inputs; the generated <code>name</code>s work with normal form posts.</p>
+        <p>Use <code>toFormData()</code> for traditional form submission or <code>toJSON()</code> for API calls.</p>
+        <h3>Can I undo after page reload?</h3>
+        <p>No. History is stored in memory. Persist to localStorage if needed.</p>
+        <h3>How do I drag-and-drop reorder?</h3>
+        <p>Use the <code>moveTo()</code> method with a drag-drop library like SortableJS.</p>
       </section>
     </main>
   </div>
