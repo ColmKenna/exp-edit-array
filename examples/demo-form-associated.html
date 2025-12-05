@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ck-editable-array — Form-Associated Custom Elements Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 24px; background:#f7f9fb; }
+    h1, h2 { margin-top:0; }
+    form { max-width:700px; margin-bottom:32px; padding:20px; border:1px solid #ccd; border-radius:8px; background:#fff; }
+    fieldset { border:1px solid #ddd; border-radius:6px; padding:16px; margin-bottom:16px; }
+    legend { font-weight:600; padding:0 8px; }
+    ck-editable-array { display:block; margin:12px 0; }
+    .row-display { display:flex; align-items:center; gap:12px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#fcfcfd; }
+    .row-edit { display:flex; align-items:center; gap:12px; padding:12px 14px; border:2px solid #4299e1; border-radius:6px; background:#ffffff; }
+    .row-edit[data-row-invalid] { border-color:#e53e3e; background:#fff5f5; }
+    input[data-invalid] { border-color:#e53e3e; background:#fff5f5; }
+    .field-name { font-weight:600; min-width:80px; }
+    .field-email { color:#666; }
+    input { padding:6px 10px; border:1px solid #ccc; border-radius:4px; font-size:0.9rem; }
+    input:focus { outline:none; border-color:#4299e1; box-shadow:0 0 0 2px rgba(66,153,225,0.2); }
+    button { cursor:pointer; font-size:0.8rem; padding:6px 12px; border-radius:4px; border:1px solid #888; background:#f0f3f7; }
+    button[data-action=save] { background:#38a169; color:#fff; border:none; }
+    button[data-action=cancel] { background:#718096; color:#fff; border:none; }
+    button[data-action=toggle] { background:#4299e1; color:#fff; border:none; }
+    button[data-action=delete] { background:#e53e3e; color:#fff; border:none; }
+    button[data-action=restore] { background:#d69e2e; color:#fff; border:none; }
+    .form-actions { display:flex; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid #eee; }
+    .form-actions button { padding:10px 20px; font-size:0.9rem; }
+    .form-actions button[type=submit] { background:#2b6cb0; color:#fff; border:none; }
+    .form-actions button[type=reset] { background:#e53e3e; color:#fff; border:none; }
+    .output { background:#1a202c; color:#e2e8f0; padding:12px; border-radius:6px; max-width:700px; font-size:0.75rem; white-space:pre-wrap; word-break:break-all; }
+    .demo-section { margin-bottom:32px; }
+    .error-text { color:#e53e3e; font-size:0.75rem; margin-left:8px; }
+  </style>
+</head>
+<body>
+  <h1>Form-Associated Custom Elements (FACE) Demo</h1>
+  <p>This example demonstrates <code>ck-editable-array</code>'s native form integration using the Form-Associated Custom Elements API.</p>
+
+  <div class="demo-section">
+    <h2>Form Integration</h2>
+    <form id="mainForm" name="contactsForm">
+      <fieldset>
+        <legend>Contact List</legend>
+        <ck-editable-array id="contacts" name="contacts">
+          <template slot="display">
+            <div class="row-display">
+              <span class="field-name" data-bind="name"></span>
+              <span class="field-email" data-bind="email"></span>
+              <button data-action="toggle">Edit</button>
+              <button data-action="delete">Delete</button>
+              <button data-action="restore">Restore</button>
+            </div>
+          </template>
+          <template slot="edit">
+            <div class="row-edit">
+              <input data-bind="name" placeholder="Name" aria-label="Contact name" />
+              <span data-field-error="name" class="error-text"></span>
+              <input data-bind="email" placeholder="Email" aria-label="Contact email" />
+              <span data-field-error="email" class="error-text"></span>
+              <button data-action="save">Save</button>
+              <button data-action="cancel">Cancel</button>
+            </div>
+          </template>
+        </ck-editable-array>
+        <button type="button" id="addBtn">+ Add Contact</button>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit">Submit Form</button>
+        <button type="reset">Reset Form</button>
+        <button type="button" id="checkValidityBtn">Check Validity</button>
+      </div>
+    </form>
+
+    <h3>Form Submission Data</h3>
+    <pre id="submitLog" class="output" aria-live="polite">Submit the form to see FormData...</pre>
+
+    <h3>Component Events</h3>
+    <pre id="eventLog" class="output" aria-live="polite">Event log...</pre>
+  </div>
+
+  <div class="demo-section">
+    <h2>Disabled via Fieldset</h2>
+    <p>Toggle the fieldset disabled state to see how the component responds:</p>
+    <form id="disabledForm">
+      <fieldset id="disabledFieldset">
+        <legend>Disabled Fieldset Test</legend>
+        <ck-editable-array id="disabledDemo" name="items">
+          <template slot="display">
+            <div class="row-display">
+              <span data-bind="value"></span>
+              <button data-action="toggle">Edit</button>
+            </div>
+          </template>
+          <template slot="edit">
+            <div class="row-edit">
+              <input data-bind="value" />
+              <button data-action="save">Save</button>
+              <button data-action="cancel">Cancel</button>
+            </div>
+          </template>
+        </ck-editable-array>
+      </fieldset>
+      <button type="button" id="toggleDisabled">Toggle Fieldset Disabled</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import '../dist/ck-editable-array/ck-editable-array.esm.js';
+
+    // Main form demo
+    const form = document.getElementById('mainForm');
+    const el = document.getElementById('contacts');
+    const submitLog = document.getElementById('submitLog');
+    const eventLog = document.getElementById('eventLog');
+
+    // Initial data
+    el.data = [
+      { name: 'Alice Johnson', email: 'alice@example.com' },
+      { name: 'Bob Smith', email: 'bob@example.com' }
+    ];
+
+    // Validation schema
+    el.schema = {
+      required: ['name', 'email'],
+      properties: {
+        name: { minLength: 2 },
+        email: { minLength: 5 }
+      }
+    };
+
+    // New item factory
+    el.newItemFactory = () => ({ name: '', email: '' });
+
+    // Add button
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const data = el.data;
+      data.push(el.newItemFactory());
+      el.data = data;
+    });
+
+    // Listen for datachanged events
+    el.addEventListener('datachanged', (e) => {
+      eventLog.textContent = `datachanged:\n${JSON.stringify(e.detail.data, null, 2)}`;
+    });
+
+    // Form submission
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const entries = {};
+      formData.forEach((value, key) => {
+        entries[key] = value;
+      });
+      submitLog.textContent = `Form submitted!\n\nFormData entries:\n${JSON.stringify(entries, null, 2)}\n\nJSON from el.toJSON():\n${el.toJSON(true)}`;
+    });
+
+    // Form reset
+    form.addEventListener('reset', () => {
+      eventLog.textContent = 'Form reset! Data will be restored to initial values.';
+    });
+
+    // Check validity
+    document.getElementById('checkValidityBtn').addEventListener('click', () => {
+      const isValid = el.checkValidity();
+      eventLog.textContent = `checkValidity(): ${isValid}\n\nForm association:\nel.form = ${el.form ? `<form name="${el.form.name}">` : 'null'}`;
+    });
+
+    // Display initial form association
+    eventLog.textContent = `Component initialized.\n\nel.form = ${el.form ? `<form name="${el.form.name}">` : 'null'}\nel.name = "${el.name}"`;
+
+    // Disabled fieldset demo
+    const disabledEl = document.getElementById('disabledDemo');
+    const fieldset = document.getElementById('disabledFieldset');
+
+    disabledEl.data = [
+      { value: 'Item 1' },
+      { value: 'Item 2' }
+    ];
+
+    document.getElementById('toggleDisabled').addEventListener('click', () => {
+      fieldset.disabled = !fieldset.disabled;
+    });
+  </script>
+</body>
+</html>

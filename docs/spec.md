@@ -57,6 +57,11 @@ The component provides an editable array interface with:
 | Step 9.1 | Modal Validation | Modal validation blocks Save when data is invalid | ✅ Implemented | `modal-edit.test.ts` |
 | Step 9.2 | Modal Validation | Cancel in modal reverts data even with validation errors | ✅ Implemented | `modal-edit.test.ts` |
 | Step 9.3 | Modal Validation | Adding new item via modal, cancel discards new item | ✅ Implemented | `modal-edit.test.ts` |
+| Step 10.1 | Form Integration | Static formAssociated property enables native form association | ✅ Implemented | `form-associated.test.ts` |
+| Step 10.2 | Form Integration | ElementInternals for form value and validity | ✅ Implemented | `form-associated.test.ts` |
+| Step 10.3 | Form Integration | Form lifecycle callbacks (reset, disabled) | ✅ Implemented | `form-associated.test.ts` |
+| Step 10.4 | Form Integration | setFormValue serializes data as JSON | ✅ Implemented | `form-associated.test.ts` |
+| Step 10.5 | Form Integration | setValidity integrates with constraint validation | ✅ Implemented | `form-associated.test.ts` |
 | Week 4.1 | Enhancement | Internationalization (i18n) for validation messages | ✅ Implemented | `week4.i18n.test.ts` |
 | Week 4.2 | Enhancement | Focus management (auto-focus on edit, restore on save/cancel) | ✅ Implemented | `week4.focus.test.ts` |
 | Week 5.1 | Enhancement | CSS Custom Properties for theming | ✅ Implemented | `week5.css-vars.test.ts` |
@@ -983,6 +988,141 @@ ck-editable-array {
 
 ---
 
+### Step 10: Form-Associated Custom Elements (FACE)
+
+#### Overview
+
+The component implements the Form-Associated Custom Elements (FACE) API to enable native integration with HTML `<form>` elements. This allows the component to participate in form submission, reset, and validation workflows like native form controls.
+
+#### 10.1 Static formAssociated Property
+
+##### Specification
+- Component declares `static formAssociated = true` to opt into form association
+- Enables the browser to include the component in form submission
+- Required for `attachInternals()` to work correctly
+
+##### Test Coverage
+- `form-associated.test.ts`: "Static formAssociated property"
+
+#### 10.2 ElementInternals
+
+##### Specification
+- Component calls `attachInternals()` in constructor
+- `_internals` property stores the `ElementInternals` instance
+- Provides access to form value, validity, and form association APIs
+
+##### Test Coverage
+- `form-associated.test.ts`: "ElementInternals attachment"
+
+#### 10.3 Form Lifecycle Callbacks
+
+##### Specification
+
+**formAssociatedCallback(form: HTMLFormElement | null)**
+- Called when component is associated with or disassociated from a form
+- Receives the form element or null on disassociation
+
+**formDisabledCallback(disabled: boolean)**
+- Called when the component's disabled state changes via fieldset or form
+- Updates component's internal disabled state
+
+**formResetCallback()**
+- Called when the associated form is reset
+- Restores data to the initial value (captured when first set)
+
+**formStateRestoreCallback(state: string | null, mode: string)**
+- Called during form restoration (e.g., browser back/forward navigation)
+- Mode can be 'restore' or 'autocomplete'
+- Parses state as JSON and restores data
+
+##### Test Coverage
+- `form-associated.test.ts`: "Form Lifecycle Callbacks"
+
+#### 10.4 Form Value (setFormValue)
+
+##### Specification
+- `updateFormValue()` is called whenever data changes
+- Serializes data array as JSON via `setFormValue()`
+- Uses `name` attribute as the form field name
+- Feature detection: only calls `setFormValue` when available (jsdom compatibility)
+
+##### Behavior
+```typescript
+updateFormValue() {
+  if (typeof this._internals.setFormValue === 'function') {
+    const jsonValue = JSON.stringify(this._data);
+    this._internals.setFormValue(jsonValue);
+  }
+}
+```
+
+##### Test Coverage
+- `form-associated.test.ts`: "Form Value Methods"
+- `form-integration.test.ts`: "Form Submission"
+
+#### 10.5 Form Validation (setValidity)
+
+##### Specification
+- `updateFormValidity()` is called after validation runs
+- Reports overall validity state via `setValidity()`
+- Provides validation message for invalid state
+- Integrates with native constraint validation API
+
+##### Behavior
+```typescript
+updateFormValidity() {
+  if (typeof this._internals.setValidity === 'function') {
+    const firstInvalidInput = this.shadowRoot?.querySelector('[aria-invalid="true"]');
+    if (this.hasValidationErrors()) {
+      this._internals.setValidity(
+        { customError: true },
+        'Validation errors exist',
+        firstInvalidInput || undefined
+      );
+    } else {
+      this._internals.setValidity({});
+    }
+  }
+}
+```
+
+##### Test Coverage
+- `form-associated.test.ts`: "Form Validation Methods"
+- `form-integration.test.ts`: "Form Association"
+
+#### 10.6 Form Property and Association
+
+##### Specification
+- `form` getter returns the associated form element
+- Uses `_internals.form` when available
+- Falls back to `closest('form')` for environments without full FACE support
+
+##### Test Coverage
+- `form-associated.test.ts`: "Form Association"
+- `form-integration.test.ts`: "Form Association"
+
+#### 10.7 Disabled State
+
+##### Specification
+- `disabled` attribute/property controls component disabled state
+- Observed via `attributeChangedCallback`
+- `formDisabledCallback` updates state when form/fieldset is disabled
+
+##### Test Coverage
+- `form-associated.test.ts`: "Disabled State"
+
+#### Browser Compatibility Note
+
+The Form-Associated Custom Elements API has varying support:
+- **Chrome/Edge**: Full support
+- **Firefox**: Full support (since v98)
+- **Safari**: Full support (since v16.4)
+- **jsdom**: Limited support (ElementInternals created but methods like `setFormValue`, `setValidity` are not implemented)
+
+The implementation uses feature detection to gracefully handle environments without full FACE support.
+
+---
+
 ## Version History
 
 ### Version 1.0 (Current)
@@ -1000,6 +1140,7 @@ ck-editable-array {
 | Step 7 | Validation system | November 2025 |
 | Step 8.1-8.2 | Data immutability and cloning | November 2025 |
 | Step 9 | Modal edit mode | November 2025 |
+| Step 10.1-10.5 | Form-Associated Custom Elements (FACE) | December 2025 |
 | Week 4 | i18n support, focus management | November 2025 |
 | Week 5 | CSS custom properties, circular reference handling | November 2025 |
 | Radio Binding | Radio button group support | November 2025 |
@@ -1008,8 +1149,8 @@ ck-editable-array {
 | Security | XSS protection and input sanitization | November 2025 |
 
 **Test Coverage:**
-- 22 test files covering all major specifications
-- 237 unit and integration tests passing
+- 30 test files covering all major specifications
+- 429 unit and integration tests (423 passing, 6 skipped for browser-only features)
 - Accessibility and security testing included
 - Performance and keyed rendering tests
 
@@ -1017,12 +1158,13 @@ ck-editable-array {
 - JSON serialization for cloning (no functions, symbols, or circular references)
 - Date objects converted to strings during cloning
 - Performance considerations for very large datasets (recommend < 100 items)
+- FACE methods require browser environment (jsdom has limited support)
 
 ---
 
 ## Maintenance Notes
 
-**Last Updated:** November 29, 2025
+**Last Updated:** December 4, 2025
 
 **Document Maintainers:**
 - Review this specification when adding new features
@@ -1038,3 +1180,4 @@ ck-editable-array {
 ---
 
 *End of Specification Document*
+

@@ -71,6 +71,7 @@ Or include directly in HTML:
 
 - **Template-Driven**: Define display and edit layouts with standard HTML templates
 - **Schema-Driven Validation**: JSON Schema-like validation with real-time feedback
+- **Form-Associated**: Native HTML form integration via Form-Associated Custom Elements API
 - **Immutable Data**: All operations clone data, preventing external mutations
 - **Accessibility**: Full ARIA support, keyboard navigation, and screen reader announcements
 - **Modal Edit Mode**: Optional modal overlay for edit templates
@@ -328,6 +329,124 @@ el.data = [
   { person: { name: 'Alice' }, address: { city: 'NYC' } }
 ];
 ```
+
+---
+
+## Form-Associated Custom Elements (FACE)
+
+The component implements the Form-Associated Custom Elements API for native integration with HTML forms.
+
+### Basic Form Integration
+
+```html
+<form id="myForm">
+  <ck-editable-array name="items">
+    <template slot="display">
+      <div><span data-bind="name"></span></div>
+    </template>
+    <template slot="edit">
+      <div>
+        <input data-bind="name" />
+        <button data-action="save">Save</button>
+        <button data-action="cancel">Cancel</button>
+      </div>
+    </template>
+  </ck-editable-array>
+  <button type="submit">Submit</button>
+  <button type="reset">Reset</button>
+</form>
+
+<script>
+  const form = document.getElementById('myForm');
+  const el = form.querySelector('ck-editable-array');
+  
+  el.data = [{ name: 'Item 1' }, { name: 'Item 2' }];
+  
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    // Data is available as JSON via FormData
+    const formData = new FormData(form);
+    console.log(formData.get('items')); // JSON string
+  });
+</script>
+```
+
+### Form Association Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `form` | `HTMLFormElement \| null` | The associated form element (read-only) |
+| `name` | `string` | Name attribute for form submission |
+| `disabled` | `boolean` | Disabled state (can be set by parent fieldset) |
+
+### Form Validation Integration
+
+The component integrates with the native Constraint Validation API:
+
+```javascript
+// Check if data is valid
+if (el.checkValidity()) {
+  console.log('Valid!');
+}
+
+// Check and show validation UI
+if (!el.reportValidity()) {
+  console.log('Invalid - errors shown');
+}
+```
+
+### Form Reset Behavior
+
+When the form's `reset` button is clicked or `form.reset()` is called, the component restores its data to the initial value (captured when `data` was first set):
+
+```javascript
+el.data = [{ name: 'Initial' }];
+
+// User makes changes...
+el.data = [{ name: 'Changed' }];
+
+// Form reset restores to 'Initial'
+form.reset();
+console.log(el.data); // [{ name: 'Initial' }]
+```
+
+### Disabled State
+
+The component respects the `disabled` attribute and fieldset grouping:
+
+```html
+<form>
+  <fieldset disabled>
+    <ck-editable-array name="items">
+      <!-- Component is disabled when fieldset is disabled -->
+    </ck-editable-array>
+  </fieldset>
+</form>
+```
+
+### FormData and JSON Methods
+
+```javascript
+// Get data as FormData entries
+const formData = el.toFormData();
+
+// Get data as JSON string
+const json = el.toJSON();
+const prettyJson = el.toJSON(true); // With indentation
+
+// Get/set via value property
+const value = el.value; // JSON string
+el.value = '[{"name":"New"}]'; // Parse and set
+```
+
+### Browser Support for FACE
+
+| Browser | FACE Support |
+|---------|-------------|
+| Chrome | Full (v77+) |
+| Firefox | Full (v98+) |
+| Safari | Full (v16.4+) |
+| Edge | Full (v79+) |
 
 ---
 

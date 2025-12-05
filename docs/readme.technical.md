@@ -1,6 +1,6 @@
 ﻿# Technical Documentation: ck-editable-array
 
-**Last Updated**: November 29, 2025  
+**Last Updated**: December 4, 2025  
 **Version**: 1.0.0
 
 ---
@@ -432,6 +432,152 @@ render() {
   surface.appendChild(editRow);
   // updateSaveButtonState() called via rendering pipeline
 }
+```
+
+---
+
+## Form-Associated Custom Elements (FACE)
+
+The component implements the Form-Associated Custom Elements API for native form integration.
+
+### Static Flag
+
+```typescript
+class CkEditableArray extends HTMLElement {
+  static formAssociated = true;
+  // ...
+}
+```
+
+This flag tells the browser the element wants to participate in form associations.
+
+### ElementInternals
+
+```typescript
+constructor() {
+  super();
+  this.attachShadow({ mode: 'open' });
+  this._internals = this.attachInternals();
+  // ...
+}
+```
+
+`ElementInternals` provides:
+- Form association (`form` property)
+- Form value (`setFormValue()`)
+- Constraint validation (`setValidity()`, `checkValidity()`, `reportValidity()`)
+- Form state restoration
+
+### Form Value Synchronization
+
+```typescript
+private updateFormValue(): void {
+  if (typeof this._internals.setFormValue === 'function') {
+    const jsonValue = JSON.stringify(this._data);
+    this._internals.setFormValue(jsonValue);
+  }
+}
+```
+
+Called whenever `_data` changes to keep the form value in sync.
+
+### Form Validity Synchronization
+
+```typescript
+private updateFormValidity(): void {
+  if (typeof this._internals.setValidity === 'function') {
+    const firstInvalidInput = this.shadowRoot?.querySelector('[aria-invalid="true"]');
+    if (this.hasValidationErrors()) {
+      this._internals.setValidity(
+        { customError: true },
+        'Validation errors exist',
+        firstInvalidInput as HTMLElement || undefined
+      );
+    } else {
+      this._internals.setValidity({});
+    }
+  }
+}
+```
+
+Reports validation state to the browser's constraint validation system.
+
+### Form Lifecycle Callbacks
+
+```typescript
+// Called when associated with a form
+formAssociatedCallback(form: HTMLFormElement | null): void {
+  // Track form association
+}
+
+// Called when disabled state changes via form/fieldset
+formDisabledCallback(disabled: boolean): void {
+  this._disabled = disabled;
+  // Update internal state
+}
+
+// Called when form is reset
+formResetCallback(): void {
+  if (this._initialData) {
+    this._data = this.cloneDataArray(this._initialData);
+    this.render();
+  }
+}
+
+// Called during form state restoration (back/forward nav)
+formStateRestoreCallback(state: string | null, mode: string): void {
+  if (state) {
+    try {
+      this.data = JSON.parse(state);
+    } catch { /* ignore */ }
+  }
+}
+```
+
+### Feature Detection
+
+The implementation uses feature detection for jsdom compatibility:
+
+```typescript
+if (typeof this._internals.setFormValue === 'function') {
+  // Real browser - call the API
+} else {
+  // jsdom - skip (method not implemented)
+}
+```
+
+This allows tests to run in jsdom while full functionality works in real browsers.
+
+### Form Association Flowchart
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        CkEditableArray                           │
+│                                                                  │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │                    ElementInternals                        │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌─────────────────┐  │  │
+│  │  │ setFormValue │  │ setValidity  │  │ checkValidity  │  │  │
+│  │  │    (JSON)    │  │  (errors)    │  │ reportValidity │  │  │
+│  │  └──────┬───────┘  └──────┬───────┘  └────────┬────────┘  │  │
+│  └─────────┼─────────────────┼───────────────────┼───────────┘  │
+│            │                 │                   │               │
+│            ▼                 ▼                   ▼               │
+│  ┌─────────────────────────────────────────────────────────────┐│
+│  │                    Data Changes                              ││
+│  │  data setter → updateFormValue() → updateFormValidity()     ││
+│  └─────────────────────────────────────────────────────────────┘│
+└──────────────────────────────┬──────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      HTMLFormElement                             │
+│                                                                  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │   submit    │  │   reset     │  │   Constraint Validation  │  │
+│  │  (FormData) │  │ (callback)  │  │   (validity state)       │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ---

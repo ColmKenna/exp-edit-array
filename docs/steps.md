@@ -1112,3 +1112,49 @@ Test status: All 241 tests pass (17 suites). No regressions.
 - New items added via Add button are discarded entirely if Cancel is clicked
 - Fixing validation errors re-enables the Save button
 
+## 2025-12-04 - Form-Associated Custom Elements (Step 10)
+
+- Goal: Implement Form-Associated Custom Elements (FACE) to enable native form integration with `<form>` elements, including form submission, reset, and validation APIs.
+- RED: Created `tests/ck-editable-array/form-associated.test.ts` with 41 tests covering:
+  - Static `formAssociated` property
+  - `ElementInternals` attachment
+  - Form value methods (`setFormValue`)
+  - Form validation methods (`setValidity`, `checkValidity`, `reportValidity`)
+  - Form lifecycle callbacks (`formAssociatedCallback`, `formDisabledCallback`, `formResetCallback`, `formStateRestoreCallback`)
+  - Disabled state handling
+  - Name attribute for form submission
+- GREEN: Updated `src/components/ck-editable-array/ck-editable-array.ts`:
+  - Added `static formAssociated = true` to opt into FACE
+  - Added `_internals: ElementInternals` property initialized via `attachInternals()` in constructor
+  - Added `_initialData` property to store initial data for form reset
+  - Updated `data` setter to call `updateFormValue()` and `updateFormValidity()`
+  - Implemented `updateFormValue()` with feature detection for jsdom compatibility
+  - Implemented `updateFormValidity()` with feature detection for jsdom compatibility
+  - Added all four form lifecycle callbacks
+  - Updated `form` getter to use `_internals.form` with fallback to `closest('form')` for jsdom
+  - Updated `checkValidity()` and `reportValidity()` to use `_internals` when available
+  - Added 'disabled' to `observedAttributes`
+- REFACTOR: Added feature detection (`typeof this._internals.setFormValue === 'function'`) to gracefully handle jsdom environment which lacks full FACE support.
+
+Files touched:
+- `src/components/ck-editable-array/ck-editable-array.ts` — FACE implementation with ElementInternals
+- `tests/ck-editable-array/form-associated.test.ts` — new test file with 41 tests (35 passing, 6 skipped for browser-only features)
+- `docs/checkpoint-2025-12-04-form-associated.md` — pre-implementation checkpoint
+- `docs/steps.md` — this entry
+
+Test status: All 429 tests pass (30 suites, 423 passing, 6 skipped). No regressions.
+
+**Key FACE Features**:
+- `static formAssociated = true` enables native form association
+- `ElementInternals` provides form value/validity APIs
+- `formResetCallback()` restores data to initial state when form resets
+- `formDisabledCallback(disabled)` updates component disabled state
+- `setFormValue()` serializes array data as JSON for form submission
+- `setValidity()` integrates with native constraint validation API
+- Feature detection ensures compatibility with test environments (jsdom)
+
+**jsdom Limitations** (tests skipped):
+- `setFormValue()`, `setValidity()`, `checkValidity()`, `reportValidity()` are not implemented in jsdom
+- Tests verify the implementation calls these methods when available
+- Full FACE functionality requires a real browser environment
+

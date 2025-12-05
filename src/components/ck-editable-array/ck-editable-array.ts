@@ -15,6 +15,16 @@ import { DomRenderer } from './dom-renderer';
 
 export class CkEditableArray extends HTMLElement {
   // ============================================================================
+  // FORM-ASSOCIATED CUSTOM ELEMENT
+  // ============================================================================
+
+  /**
+   * Static property required for Form-Associated Custom Elements.
+   * When true, the element can participate in form submission, validation, and reset.
+   */
+  public static readonly formAssociated = true;
+
+  // ============================================================================
   // CONSTANTS
   // ============================================================================
 
@@ -64,17 +74,25 @@ export class CkEditableArray extends HTMLElement {
   private _lastError: Error | null = null;
   private _debug = false;
 
+  // Form-Associated Custom Elements internals
+  public _internals: ElementInternals;
+  private _initialData: EditableRow[] | null = null;
+
   // ============================================================================
   // LIFECYCLE METHODS
   // ============================================================================
 
   static get observedAttributes(): string[] {
-    return ['name', 'readonly', 'modal-edit'];
+    return ['name', 'readonly', 'modal-edit', 'disabled'];
   }
 
   constructor() {
     super();
     this._domRenderer = new DomRenderer(this);
+
+    // Initialize ElementInternals for Form-Associated Custom Elements
+    this._internals = this.attachInternals();
+
     if (this.shadowRoot === null) {
       this.attachShadow({ mode: 'open' });
     }
@@ -174,10 +192,18 @@ export class CkEditableArray extends HTMLElement {
       ? (v as unknown[]).map(item => this.cloneRow(item))
       : [];
     this._rowKeys = this._data.map(() => this.generateKey());
+
+    // Store initial data for form reset (only on first set)
+    if (this._initialData === null) {
+      this._initialData = this.cloneDataArray(this._data);
+    }
+
     if (this.isConnected) {
       this.pushToHistory();
       this.render();
       this.dispatchDataChanged();
+      this.updateFormValue();
+      this.updateFormValidity();
     }
   }
 
@@ -630,13 +656,19 @@ export class CkEditableArray extends HTMLElement {
   }
 
   // ============================================================================
-  // FORM INTEGRATION API
+  // FORM INTEGRATION API (Form-Associated Custom Elements)
   // ============================================================================
 
   /**
-   * Get the associated form element
+   * Get the associated form element via ElementInternals
+   * Falls back to closest() for environments without full FACE support
    */
   get form(): HTMLFormElement | null {
+    // Try ElementInternals.form first (for full FACE support)
+    if (this._internals.form !== undefined) {
+      return this._internals.form;
+    }
+    // Fallback to closest() for jsdom and older browsers
     return this.closest('form');
   }
 
@@ -721,9 +753,16 @@ export class CkEditableArray extends HTMLElement {
   }
 
   /**
-   * Check if all data is valid
+   * Check if all data is valid using ElementInternals
    */
   checkValidity(): boolean {
+    // First, update the validity state
+    this.updateFormValidity();
+    // Use ElementInternals if available, otherwise fallback to internal validation
+    if (typeof this._internals.checkValidity === 'function') {
+      return this._internals.checkValidity();
+    }
+    // Fallback: validate all rows internally
     for (let i = 0; i < this._data.length; i++) {
       const result = this.validateRowDetailed(i);
       if (!result.isValid) {
@@ -734,9 +773,16 @@ export class CkEditableArray extends HTMLElement {
   }
 
   /**
-   * Report validity and show validation UI
+   * Report validity and show validation UI using ElementInternals
    */
   reportValidity(): boolean {
+    // First, update the validity state
+    this.updateFormValidity();
+    // Use ElementInternals if available, otherwise fallback to internal validation
+    if (typeof this._internals.reportValidity === 'function') {
+      return this._internals.reportValidity();
+    }
+    // Fallback: validate and update UI
     const isValid = this.checkValidity();
     if (!isValid) {
       // Update all rows to show validation state
@@ -745,6 +791,145 @@ export class CkEditableArray extends HTMLElement {
       }
     }
     return isValid;
+  }
+
+  /**
+   * Update the form value via ElementInternals.setFormValue
+   * Called whenever data changes
+   */
+  private updateFormValue(): void {
+    const name = this.getAttribute('name');
+    if (!name) return;
+
+    // Check if setFormValue is supported (not in jsdom)
+    if (typeof this._internals.setFormValue !== 'function') {
+      return;
+    }
+
+    // Don't set value if disabled
+    if (this.hasAttribute('disabled')) {
+      this._internals.setFormValue(null);
+      return;
+    }
+
+    const value = this.value;
+    // Set the form value as JSON string
+    this._internals.setFormValue(value);
+  }
+
+  /**
+   * Update form validity state via ElementInternals.setValidity
+   * Called whenever data changes
+   */
+  private updateFormValidity(): void {
+    // Check if setValidity is supported (not in jsdom)
+    if (typeof this._internals.setValidity !== 'function') {
+      return;
+    }
+
+    let isValid = true;
+    let validationMessage = '';
+
+    // Validate all rows
+    for (let i = 0; i < this._data.length; i++) {
+      const result = this.validateRowDetailed(i);
+      if (!result.isValid) {
+        isValid = false;
+        // Build validation message from first error
+        const firstErrorField = Object.keys(result.errors)[0];
+        if (firstErrorField && result.errors[firstErrorField].length > 0) {
+          validationMessage = result.errors[firstErrorField][0];
+        }
+        break;
+      }
+    }
+
+    if (isValid) {
+      // Clear validity - element is valid
+      this._internals.setValidity({});
+    } else {
+      // Set custom error validity
+      this._internals.setValidity(
+        { customError: true },
+        validationMessage || 'Validation failed',
+        // Optionally provide anchor element for validation popup
+        this.shadowRoot?.querySelector('[data-invalid]') as HTMLElement | undefined
+      );
+    }
+  }
+
+  // ============================================================================
+  // FORM LIFECYCLE CALLBACKS (Form-Associated Custom Elements)
+  // ============================================================================
+
+  /**
+   * Called when the element is associated with a form
+   */
+  formAssociatedCallback(form: HTMLFormElement | null): void {
+    if (this._debug) {
+      console.log('[ck-editable-array] formAssociatedCallback:', form);
+    }
+  }
+
+  /**
+   * Called when the element's disabled state changes (e.g., via fieldset)
+   */
+  formDisabledCallback(disabled: boolean): void {
+    if (disabled) {
+      this.setAttribute('disabled', '');
+    } else {
+      this.removeAttribute('disabled');
+    }
+    // Update form value (disabled elements don't submit values)
+    this.updateFormValue();
+  }
+
+  /**
+   * Called when the associated form is reset
+   * Restores the element to its initial state
+   */
+  formResetCallback(): void {
+    if (this._initialData !== null) {
+      // Restore to initial data
+      this._data = this.cloneDataArray(this._initialData);
+    } else {
+      // No initial data, reset to empty
+      this._data = [];
+    }
+    this._rowKeys = this._data.map(() => this.generateKey());
+
+    if (this.isConnected) {
+      this.render();
+      this.updateFormValue();
+      this.updateFormValidity();
+    }
+  }
+
+  /**
+   * Called when form state is restored (e.g., after navigation)
+   */
+  formStateRestoreCallback(
+    state: string | File | FormData | null,
+    mode: 'restore' | 'autocomplete'
+  ): void {
+    if (this._debug) {
+      console.log('[ck-editable-array] formStateRestoreCallback:', state, mode);
+    }
+    // Restore data from state if it's a string (JSON)
+    if (typeof state === 'string') {
+      try {
+        const parsed = JSON.parse(state);
+        if (Array.isArray(parsed)) {
+          this._data = parsed.map(item => this.cloneRow(item));
+          this._rowKeys = this._data.map(() => this.generateKey());
+          if (this.isConnected) {
+            this.render();
+          }
+        }
+      } catch {
+        // Invalid JSON, ignore
+      }
+    }
   }
 
   // ============================================================================
@@ -818,6 +1003,9 @@ export class CkEditableArray extends HTMLElement {
     this.observeStyleChanges();
     // Render when connected
     this.render();
+    // Update form value and validity state
+    this.updateFormValue();
+    this.updateFormValidity();
   }
 
   disconnectedCallback(): void {
@@ -841,6 +1029,16 @@ export class CkEditableArray extends HTMLElement {
     if (name === 'name' || name === 'readonly' || name === 'modal-edit') {
       // Re-render to apply the new attribute state
       this.render();
+    }
+
+    // Handle name change - update form value with new name
+    if (name === 'name') {
+      this.updateFormValue();
+    }
+
+    // Handle disabled change - update form value (disabled elements don't submit)
+    if (name === 'disabled') {
+      this.updateFormValue();
     }
   }
 
